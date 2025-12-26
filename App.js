@@ -1,20 +1,28 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from "react";
+import { AuthProvider, useAuth } from "./app/context/AuthContext";
+import LoginScreen from "./app/screens/LoginScreen";
+import FeedScreen from "./app/screens/FeedScreen";
+import ChatScreen from "./app/screens/ChatScreen";
+
+function Main() {
+  const { auth } = useAuth();
+  const [screen, setScreen] = useState("login");
+
+  if (!auth) {
+    return <LoginScreen onSuccess={() => setScreen("feed")} />;
+  }
+
+  if (screen === "feed") {
+    return <FeedScreen onGoToChat={() => setScreen("chat")} />;
+  }
+
+  return <ChatScreen onBack={() => setScreen("feed")} />;
+}
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <AuthProvider>
+      <Main />
+    </AuthProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
